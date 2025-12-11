@@ -1,0 +1,366 @@
+{% extends 'base_dashboard.html.twig' %}
+
+{% block title %}Edit User - VeraBelle Collection{% endblock %}
+
+{% block body %}
+<div class="page-header-edit">
+    <h1>✏️ Edit User: {{ user.username }}</h1>
+    <a href="{{ path('app_admin_users_index') }}" class="back-link-modern">← Back to Users</a>
+</div>
+
+{% for message in app.flashes('success') %}
+    <div class="alert alert-success">{{ message }}</div>
+{% endfor %}
+
+{% for message in app.flashes('error') %}
+    <div class="alert alert-danger">{{ message }}</div>
+{% endfor %}
+
+<div class="page-content">
+    <div class="edit-sections">
+        <!-- User Info Section -->
+        <div class="section">
+            <h3>User Information</h3>
+            <form method="post" class="user-form">
+                <div class="form-group">
+                    <label for="username">Username *</label>
+                    <input type="text" id="username" name="username" class="form-control" value="{{ user.username }}" required minlength="3">
+                </div>
+
+                <div class="form-group">
+                    <label for="email">Email</label>
+                    <input type="email" id="email" name="email" class="form-control" value="{{ user.email }}">
+                </div>
+
+                <div class="form-group">
+                    <label>Roles *</label>
+                    <div class="checkbox-group">
+                        <label>
+                            <input type="checkbox" name="roles[]" value="ROLE_STAFF" 
+                                {% if 'ROLE_STAFF' in user.roles %}checked{% endif %}> Staff
+                        </label>
+                        <label>
+                            <input type="checkbox" name="roles[]" value="ROLE_ADMIN" 
+                                {% if 'ROLE_ADMIN' in user.roles %}checked{% endif %}> Admin
+                        </label>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="status">Status</label>
+                    <select id="status" name="status" class="form-control">
+                        <option value="active" {% if user.status == 'active' %}selected{% endif %}>Active</option>
+                        <option value="disabled" {% if user.status == 'disabled' %}selected{% endif %}>Disabled</option>
+                    </select>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">Update User</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Password Reset Section -->
+        <div class="section">
+            <h3>Reset Password</h3>
+            <form method="post" action="{{ path('app_admin_users_reset_password', {id: user.id}) }}" class="user-form">
+                <div class="form-group">
+                    <label for="new_password">New Password *</label>
+                    <input type="password" id="new_password" name="new_password" class="form-control" required minlength="8">
+                    <small>Minimum 8 characters</small>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-warning" 
+                            onclick="return confirm('Are you sure you want to reset this user\'s password?')">
+                        Reset Password
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- User Details Section -->
+        <div class="section">
+            <h3>User Details</h3>
+            <div class="info-grid">
+                <div class="info-item">
+                    <strong>User ID:</strong>
+                    <span>{{ user.id }}</span>
+                </div>
+                <div class="info-item">
+                    <strong>Created At:</strong>
+                    <span>{{ user.createdAt ? user.createdAt|date('Y-m-d H:i:s') : 'N/A' }}</span>
+                </div>
+                <div class="info-item">
+                    <strong>Verified:</strong>
+                    <span class="badge badge-{{ user.isVerified ? 'success' : 'secondary' }}">
+                        {{ user.isVerified ? 'Yes' : 'No' }}
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.page-header-edit {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+    padding: 25px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border-radius: 16px;
+    color: white;
+    box-shadow: 0 8px 24px rgba(102, 126, 234, 0.3);
+}
+
+.page-header-edit h1 {
+    margin: 0;
+    font-size: 28px;
+    font-weight: 700;
+}
+
+.back-link-modern {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: #fff;
+    font-weight: 600;
+    text-decoration: none;
+    padding: 12px 24px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.2);
+    backdrop-filter: blur(10px);
+    border: 2px solid rgba(255, 255, 255, 0.3);
+    transition: all 0.3s ease;
+}
+
+.back-link-modern:hover {
+    background: rgba(255, 255, 255, 0.3);
+    transform: translateX(-3px);
+    text-decoration: none;
+}
+
+.alert {
+    padding: 16px 20px;
+    border-radius: 12px;
+    margin-bottom: 20px;
+    font-weight: 500;
+    border: none;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+.alert-success {
+    background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+    color: white;
+}
+
+.alert-danger {
+    background: linear-gradient(135deg, #eb3349 0%, #f45c43 100%);
+    color: white;
+}
+
+.edit-sections {
+    display: grid;
+    gap: 25px;
+}
+
+.section {
+    background: white;
+    padding: 30px;
+    border-radius: 16px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    border: 1px solid #f0f0f0;
+}
+
+.section h3 {
+    margin: 0 0 25px 0;
+    color: #2c3e50;
+    font-size: 20px;
+    font-weight: 700;
+    padding-bottom: 15px;
+    border-bottom: 3px solid #f0f0f0;
+}
+
+.user-form {
+    max-width: 100%;
+}
+
+.form-group {
+    margin-bottom: 24px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 8px;
+    color: #2c3e50;
+    font-weight: 600;
+    font-size: 14px;
+}
+
+.form-control {
+    width: 100%;
+    padding: 12px 16px;
+    border: 2px solid #e0e0e0;
+    border-radius: 10px;
+    font-size: 15px;
+    transition: all 0.3s ease;
+    background: #f8f9fa;
+}
+
+.form-control:focus {
+    outline: none;
+    border-color: #667eea;
+    background: white;
+    box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+}
+
+.form-control:hover {
+    border-color: #667eea;
+}
+
+.checkbox-group {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 16px;
+    background: #f8f9fa;
+    border-radius: 10px;
+}
+
+.checkbox-group label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 500;
+    color: #495057;
+    cursor: pointer;
+    padding: 8px;
+    border-radius: 6px;
+    transition: all 0.2s;
+}
+
+.checkbox-group label:hover {
+    background: white;
+}
+
+.checkbox-group input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    cursor: pointer;
+}
+
+.form-group small {
+    display: block;
+    margin-top: 6px;
+    color: #6c757d;
+    font-size: 13px;
+}
+
+.form-actions {
+    margin-top: 30px;
+    display: flex;
+    gap: 12px;
+}
+
+.btn {
+    padding: 12px 28px;
+    border: none;
+    border-radius: 10px;
+    font-weight: 600;
+    font-size: 15px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+}
+
+.btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+}
+
+.btn-warning {
+    background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+    color: white;
+    box-shadow: 0 4px 12px rgba(240, 147, 251, 0.3);
+}
+
+.btn-warning:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(240, 147, 251, 0.4);
+}
+
+.info-grid {
+    display: grid;
+    gap: 16px;
+}
+
+.info-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 20px;
+    background: #f8f9fa;
+    border-radius: 10px;
+    border-left: 4px solid #667eea;
+}
+
+.info-item strong {
+    color: #2c3e50;
+    font-weight: 600;
+}
+
+.info-item span {
+    color: #495057;
+}
+
+.badge {
+    padding: 6px 14px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.badge-success {
+    background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+    color: white;
+}
+
+.badge-secondary {
+    background: #95a5a6;
+    color: white;
+}
+
+@media (max-width: 768px) {
+    .page-header-edit {
+        flex-direction: column;
+        gap: 16px;
+        text-align: center;
+    }
+    
+    .section {
+        padding: 20px;
+    }
+    
+    .form-actions {
+        flex-direction: column;
+    }
+    
+    .btn {
+        width: 100%;
+        justify-content: center;
+    }
+}
+</style>
+{% endblock %}

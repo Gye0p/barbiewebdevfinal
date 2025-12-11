@@ -1,0 +1,242 @@
+{% extends 'base_dashboard.html.twig' %}
+
+{% block title %}User Management - VeraBelle Collection{% endblock %}
+
+{% block body %}
+<div class="page-header">
+    <h1>User Management</h1>
+    <a href="{{ path('app_admin_users_new') }}" class="btn btn-primary">
+        <span>➕</span> Create New User
+    </a>
+</div>
+
+{% for message in app.flashes('success') %}
+    <div class="alert alert-success">{{ message }}</div>
+{% endfor %}
+
+{% for message in app.flashes('error') %}
+    <div class="alert alert-danger">{{ message }}</div>
+{% endfor %}
+
+<div class="page-content">
+    <div class="filters">
+        <form method="get" class="filter-form">
+            <input type="text" name="search" placeholder="Search by username or email..." value="{{ search }}" class="form-control">
+            <select name="role" class="form-control">
+                <option value="">All Roles</option>
+                <option value="ROLE_ADMIN" {% if role == 'ROLE_ADMIN' %}selected{% endif %}>Admin</option>
+                <option value="ROLE_STAFF" {% if role == 'ROLE_STAFF' %}selected{% endif %}>Staff</option>
+            </select>
+            <select name="status" class="form-control">
+                <option value="">All Status</option>
+                <option value="active" {% if status == 'active' %}selected{% endif %}>Active</option>
+                <option value="disabled" {% if status == 'disabled' %}selected{% endif %}>Disabled</option>
+            </select>
+            <button type="submit" class="btn btn-secondary">Filter</button>
+            <a href="{{ path('app_admin_users_index') }}" class="btn btn-light">Clear</a>
+        </form>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Username</th>
+                    <th>Email</th>
+                    <th>Roles</th>
+                    <th>Status</th>
+                    <th>Created At</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for user in users %}
+                <tr>
+                    <td>{{ user.id }}</td>
+                    <td>{{ user.username }}</td>
+                    <td>{{ user.email ?? 'N/A' }}</td>
+                    <td>
+                        {% for role in user.roles %}
+                            {% if role != 'ROLE_USER' %}
+                                <span class="badge badge-{{ role == 'ROLE_ADMIN' ? 'danger' : 'info' }}">
+                                    {{ role|replace({'ROLE_': ''}) }}
+                                </span>
+                            {% endif %}
+                        {% endfor %}
+                    </td>
+                    <td>
+                        <span class="badge badge-{{ user.status == 'active' ? 'success' : 'secondary' }}">
+                            {{ user.status|upper }}
+                        </span>
+                    </td>
+                    <td>{{ user.createdAt ? user.createdAt|date('Y-m-d H:i') : 'N/A' }}</td>
+                    <td class="actions">
+                        <a href="{{ path('app_admin_users_edit', {id: user.id}) }}" class="btn btn-sm btn-warning">Edit</a>
+                        
+                        <form method="post" action="{{ path('app_admin_users_toggle_status', {id: user.id}) }}" style="display:inline;">
+                            <button type="submit" class="btn btn-sm btn-{{ user.status == 'active' ? 'secondary' : 'success' }}"
+                                    onclick="return confirm('Are you sure you want to {{ user.status == 'active' ? 'disable' : 'enable' }} this user?')">
+                                {{ user.status == 'active' ? 'Disable' : 'Enable' }}
+                            </button>
+                        </form>
+
+                        {% if app.user != user %}
+                        <button onclick="confirmDelete({{ user.id }}, '{{ user.username }}')" class="btn btn-sm btn-danger">Delete</button>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="7" style="text-align: center;">No users found.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div id="deleteModal" class="delete-modal-overlay">
+    <div class="delete-modal">
+        <h3>⚠️ Confirm Deletion</h3>
+        <p>Are you sure you want to delete user <strong id="deleteUsername"></strong>?</p>
+        <p class="warning-text">This action cannot be undone.</p>
+        <div class="modal-actions">
+            <button onclick="closeDeleteModal()" class="btn btn-secondary">Cancel</button>
+            <form id="deleteForm" method="post" style="display:inline;">
+                <button type="submit" class="btn btn-danger">Delete</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+function confirmDelete(userId, username) {
+    document.getElementById('deleteUsername').textContent = username;
+    document.getElementById('deleteForm').action = '/admin/users/' + userId + '/delete';
+    document.getElementById('deleteModal').classList.add('active');
+}
+
+function closeDeleteModal() {
+    document.getElementById('deleteModal').classList.remove('active');
+}
+</script>
+
+<style>
+.page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.filters {
+    margin-bottom: 20px;
+}
+
+.filter-form {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.filter-form input,
+.filter-form select {
+    flex: 1;
+    min-width: 150px;
+}
+
+.table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.table th,
+.table td {
+    padding: 12px;
+    text-align: left;
+    border-bottom: 1px solid #ddd;
+}
+
+.table th {
+    background: #f8f9fa;
+    font-weight: 600;
+}
+
+.badge {
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+.badge-danger { background: #dc3545; color: white; }
+.badge-info { background: #17a2b8; color: white; }
+.badge-success { background: #28a745; color: white; }
+.badge-secondary { background: #6c757d; color: white; }
+
+.btn {
+    padding: 8px 16px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-block;
+    font-size: 14px;
+}
+
+.btn-primary { background: #007bff; color: white; }
+.btn-secondary { background: #6c757d; color: white; }
+.btn-success { background: #28a745; color: white; }
+.btn-warning { background: #ffc107; color: #212529; }
+.btn-danger { background: #dc3545; color: white; }
+.btn-light { background: #f8f9fa; color: #212529; border: 1px solid #ddd; }
+.btn-sm { padding: 4px 8px; font-size: 12px; }
+
+.alert {
+    padding: 12px 20px;
+    border-radius: 6px;
+    margin-bottom: 20px;
+}
+
+.alert-success { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+.alert-danger { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+
+.actions {
+    display: flex;
+    gap: 5px;
+}
+
+.delete-modal {
+    background: white;
+    padding: 30px;
+    border-radius: 12px;
+    max-width: 400px;
+    text-align: center;
+}
+
+.delete-modal h3 {
+    margin-bottom: 15px;
+    color: #dc3545;
+}
+
+.warning-text {
+    color: #6c757d;
+    font-size: 13px;
+    margin-top: 10px;
+}
+
+.modal-actions {
+    margin-top: 20px;
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+}
+
+.table-responsive {
+    overflow-x: auto;
+}
+</style>
+{% endblock %}

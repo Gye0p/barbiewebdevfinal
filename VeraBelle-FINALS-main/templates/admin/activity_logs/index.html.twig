@@ -1,0 +1,466 @@
+{% extends 'base_dashboard.html.twig' %}
+
+{% block title %}Activity Logs - VeraBelle Collection{% endblock %}
+
+{% block body %}
+<div class="page-header">
+    <h1>📋 Activity Logs</h1>
+    <div class="header-actions">
+        <span class="total-badge">{{ logs|length }} Total Records</span>
+    </div>
+</div>
+
+<div class="page-content">
+    <!-- Enhanced Filters -->
+    <div class="filters-section">
+        <form method="get" class="filter-form">
+            <div class="filter-group">
+                <label>🔍 Search User</label>
+                <input type="text" name="username" placeholder="Enter username..." value="{{ filters.username }}" class="form-control">
+            </div>
+            
+            <div class="filter-group">
+                <label>⚡ Action Type</label>
+                <select name="action" class="form-control">
+                    <option value="">All Actions</option>
+                    <option value="LOGIN" {% if filters.action == 'LOGIN' %}selected{% endif %}>🔓 Login</option>
+                    <option value="LOGOUT" {% if filters.action == 'LOGOUT' %}selected{% endif %}>🚪 Logout</option>
+                    <option value="CREATE" {% if filters.action == 'CREATE' %}selected{% endif %}>➕ Create</option>
+                    <option value="UPDATE" {% if filters.action == 'UPDATE' %}selected{% endif %}>✏️ Update</option>
+                    <option value="DELETE" {% if filters.action == 'DELETE' %}selected{% endif %}>🗑️ Delete</option>
+                    <option value="PASSWORD_RESET" {% if filters.action == 'PASSWORD_RESET' %}selected{% endif %}>🔑 Password Reset</option>
+                    <option value="DISABLE" {% if filters.action == 'DISABLE' %}selected{% endif %}>🚫 Disable</option>
+                    <option value="ENABLE" {% if filters.action == 'ENABLE' %}selected{% endif %}>✅ Enable</option>
+                </select>
+            </div>
+            
+            <div class="filter-group">
+                <label>📅 Start Date</label>
+                <input type="date" name="start_date" value="{{ filters.start_date }}" class="form-control">
+            </div>
+            
+            <div class="filter-group">
+                <label>📅 End Date</label>
+                <input type="date" name="end_date" value="{{ filters.end_date }}" class="form-control">
+            </div>
+            
+            <div class="filter-actions">
+                <button type="submit" class="btn btn-primary">🔍 Apply Filters</button>
+                <a href="{{ path('app_admin_activity_logs') }}" class="btn btn-light">✖️ Clear</a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Info Alert -->
+    <div class="info-alert">
+        <div class="alert-icon">ℹ️</div>
+        <div class="alert-content">
+            <strong>Read-Only Records</strong>
+            <p>Activity logs are permanent and cannot be modified or deleted. They provide an audit trail of all system activities.</p>
+        </div>
+    </div>
+
+    <!-- Enhanced Table -->
+    <div class="table-container">
+        <table class="logs-table">
+            <thead>
+                <tr>
+                    <th width="60">ID</th>
+                    <th width="180">📅 Timestamp</th>
+                    <th width="150">👤 User</th>
+                    <th width="100">🔐 Role</th>
+                    <th width="120">⚡ Action</th>
+                    <th>📝 Details</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for log in logs %}
+                <tr class="log-row">
+                    <td class="log-id">#{{ log.id }}</td>
+                    <td class="log-timestamp">
+                        <div class="timestamp">
+                            <div class="date">{{ log.createdAt|date('M d, Y') }}</div>
+                            <div class="time">{{ log.createdAt|date('H:i:s') }}</div>
+                        </div>
+                    </td>
+                    <td class="log-user">
+                        <div class="user-info">
+                            <div class="user-avatar">{{ log.username|slice(0, 1)|upper }}</div>
+                            <div>
+                                <div class="username">{{ log.username }}</div>
+                                {% if log.userId %}
+                                    <div class="user-id">ID: {{ log.userId }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </td>
+                    <td class="log-role">
+                        <span class="role-badge role-{{ log.role|lower }}">
+                            {{ log.role == 'ROLE_ADMIN' ? '🔴 ADMIN' : '🔵 STAFF' }}
+                        </span>
+                    </td>
+                    <td class="log-action">
+                        <span class="action-badge action-{{ log.action|lower }}">
+                            {% if log.action == 'LOGIN' %}🔓{% endif %}
+                            {% if log.action == 'LOGOUT' %}🚪{% endif %}
+                            {% if log.action == 'CREATE' %}➕{% endif %}
+                            {% if log.action == 'UPDATE' %}✏️{% endif %}
+                            {% if log.action == 'DELETE' %}🗑️{% endif %}
+                            {% if log.action == 'PASSWORD_RESET' %}🔑{% endif %}
+                            {% if log.action == 'DISABLE' %}🚫{% endif %}
+                            {% if log.action == 'ENABLE' %}✅{% endif %}
+                            {{ log.action }}
+                        </span>
+                    </td>
+                    <td class="log-details">
+                        <div class="details-text">{{ log.targetData ?? 'No additional details' }}</div>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="6" class="no-data">
+                        <div class="empty-state">
+                            <div class="empty-icon">📋</div>
+                            <h3>No Activity Logs Found</h3>
+                            <p>Try adjusting your filters or clear them to see all logs.</p>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<style>
+.page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 25px;
+}
+
+.total-badge {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 8px 16px;
+    border-radius: 20px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+/* Enhanced Filters */
+.filters-section {
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    margin-bottom: 25px;
+}
+
+.filter-form {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 20px;
+}
+
+.filter-group {
+    display: flex;
+    flex-direction: column;
+}
+
+.filter-group label {
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 8px;
+    color: #495057;
+}
+
+.filter-actions {
+    grid-column: 1 / -1;
+    display: flex;
+    gap: 10px;
+}
+
+.form-control {
+    padding: 10px 12px;
+    border: 1.5px solid #dee2e6;
+    border-radius: 8px;
+    font-size: 14px;
+    transition: all 0.3s;
+}
+
+.form-control:focus {
+    outline: none;
+    border-color: #667eea;
+    box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+}
+
+/* Info Alert */
+.info-alert {
+    display: flex;
+    gap: 15px;
+    padding: 18px;
+    background: linear-gradient(135deg, #e3f2fd 0%, #f3e5f5 100%);
+    border-left: 4px solid #2196f3;
+    border-radius: 10px;
+    margin-bottom: 25px;
+}
+
+.alert-icon {
+    font-size: 28px;
+}
+
+.alert-content strong {
+    display: block;
+    font-size: 15px;
+    margin-bottom: 5px;
+    color: #1976d2;
+}
+
+.alert-content p {
+    margin: 0;
+    color: #424242;
+    font-size: 13px;
+}
+
+/* Enhanced Table */
+.table-container {
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+    overflow: hidden;
+}
+
+.logs-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.logs-table thead {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+}
+
+.logs-table th {
+    padding: 16px;
+    text-align: left;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+}
+
+.log-row {
+    border-bottom: 1px solid #f0f0f0;
+    transition: all 0.2s;
+}
+
+.log-row:hover {
+    background: #f8f9ff;
+}
+
+.logs-table td {
+    padding: 16px;
+    font-size: 14px;
+}
+
+.log-id {
+    color: #6c757d;
+    font-weight: 600;
+}
+
+.timestamp {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.timestamp .date {
+    font-weight: 600;
+    color: #495057;
+}
+
+.timestamp .time {
+    font-size: 12px;
+    color: #6c757d;
+}
+
+.user-info {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.user-avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    font-size: 14px;
+}
+
+.username {
+    font-weight: 600;
+    color: #2c3e50;
+}
+
+.user-id {
+    font-size: 11px;
+    color: #6c757d;
+}
+
+.role-badge {
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    display: inline-block;
+    text-transform: uppercase;
+}
+
+.role-role_admin {
+    background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%);
+    color: white;
+}
+
+.role-role_staff {
+    background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+    color: white;
+}
+
+.action-badge {
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+    display: inline-block;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.action-login {
+    background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+    color: white;
+}
+
+.action-logout {
+    background: linear-gradient(135deg, #bdc3c7 0%, #95a5a6 100%);
+    color: white;
+}
+
+.action-create {
+    background: linear-gradient(135deg, #0f9b0f 0%, #00bf72 100%);
+    color: white;
+}
+
+.action-update {
+    background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+    color: white;
+}
+
+.action-delete {
+    background: linear-gradient(135deg, #eb3349 0%, #f45c43 100%);
+    color: white;
+}
+
+.action-password_reset {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+}
+
+.action-disable {
+    background: linear-gradient(135deg, #f5af19 0%, #f12711 100%);
+    color: white;
+}
+
+.action-enable {
+    background: linear-gradient(135deg, #56ab2f 0%, #a8e063 100%);
+    color: white;
+}
+
+.details-text {
+    color: #495057;
+    line-height: 1.6;
+    max-width: 450px;
+    word-wrap: break-word;
+}
+
+/* Empty State */
+.no-data {
+    padding: 60px 20px !important;
+}
+
+.empty-state {
+    text-align: center;
+}
+
+.empty-icon {
+    font-size: 64px;
+    margin-bottom: 15px;
+    opacity: 0.5;
+}
+
+.empty-state h3 {
+    color: #495057;
+    margin-bottom: 8px;
+}
+
+.empty-state p {
+    color: #6c757d;
+    font-size: 14px;
+}
+
+/* Buttons */
+.btn {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 600;
+    transition: all 0.3s;
+    text-decoration: none;
+    display: inline-block;
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+}
+
+.btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+}
+
+.btn-light {
+    background: #f8f9fa;
+    color: #495057;
+    border: 1px solid #dee2e6;
+}
+
+.btn-light:hover {
+    background: #e9ecef;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .filter-form {
+        grid-template-columns: 1fr;
+    }
+    
+    .table-container {
+        overflow-x: auto;
+    }
+    
+    .logs-table {
+        min-width: 800px;
+    }
+}
+</style>
+{% endblock %}
